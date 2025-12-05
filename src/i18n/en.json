@@ -1,0 +1,58 @@
+{
+  "bot_export_modal": {
+    "animation_type": "Animation type",
+    "auto_opening_mobile": "Auto-open on mobile",
+    "auto_opening_size": "Mobile window height",
+    "before_head": "Before </head>",
+    "bottom_indent": "Bottom offset",
+    "circle_animation_name": "Circle",
+    "code_js_event": "JS event code",
+    "coin_animation_name": "Coin",
+    "color_icon_widget": "Widget icon color",
+    "copy_button": "Copy",
+    "delay": "Delay",
+    "display_widget_any": "All devices",
+    "display_widget_desktop": "Desktop only",
+    "display_widget_label": "Display widget",
+    "display_widget_mobile": "Mobile only",
+    "embed_code": "Embed code",
+    "height": "Height",
+    "icon_avatar_animation": "Animate icon/avatar",
+    "icon_size": "Icon size",
+    "icon_style_caption": "Icon style",
+    "icon_type": "Icon type",
+    "indents_at_chatbot_window_mobile": "Add padding to chatbot window (mobile)",
+    "location": "Location",
+    "location_caption": "Widget location",
+    "modal_max_size": "Modal max size",
+    "modal_radius_rounded": "Rounded",
+    "modal_radius_square": "Square",
+    "modal_type_rounded": "Corner style",
+    "multibutton": {
+      "add_button": "Add button",
+      "bot_placeholder": "Chatbot",
+      "multibutton": "Multi-button"
+    },
+    "opening_widget_animation": "Opening widget animation",
+    "opening_widget_caption": "Widget opening",
+    "preview_button": "Preview",
+    "ripple": "Ripple",
+    "set_to_fullscreen": "Fullscreen",
+    "side_indent": "Side offset",
+    "timing_for_widget_auto_opening": "Auto-open delay",
+    "width": "Width"
+  },
+  "editor_module": {
+    "node_details": {
+      "action": {
+        "link": "Link"
+      },
+      "errors": {
+        "required_2": "Required"
+      },
+      "form": {
+        "placeholder": "Placeholder"
+      }
+    }
+  }
+}

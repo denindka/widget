@@ -1,0 +1,204 @@
+.multi-button-container {
+  main {
+    .row-widget {
+      justify-content: flex-start !important;
+      align-items: flex-end;
+
+      .inputs {
+        flex-direction: row;
+        display: flex;
+        width: 100%;
+        align-items: flex-end;
+
+        .container-input {
+          .select {
+            margin-right: 20px;
+          }
+        }
+
+        .right-part-inputs {
+          flex: 1;
+          display: flex;
+
+          .container-input {
+            flex: 1;
+
+            &:nth-child(2) {
+              margin-left: 20px;
+            }
+          }
+        }
+      }
+
+      .draggable-icon-container {
+        margin-bottom: 8px;
+        svg {
+          width: 20px;
+          height: 20px;
+        }
+      }
+
+      .container-input {
+        flex-direction: column;
+        flex: 1;
+
+        label {
+          margin-bottom: 1px;
+        }
+
+        .select-container {
+          display: flex;
+          align-items: center;
+
+          .rui-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            width: 20px;
+            height: 20px;
+
+            svg {
+              width: 20px;
+              height: 20px;
+            }
+          }
+        }
+
+        .select {
+          width: 212px !important;
+
+          .size {
+            white-space: nowrap;
+          }
+        }
+
+        .select-disabled {
+          background: #f7f7fc !important;
+          border: 1px solid rgba(0, 63, 153, 0.1);
+          cursor: not-allowed;
+        }
+
+        .input-details {
+          display: flex;
+          align-items: center;
+
+          & > div {
+            &:first-child {
+              flex: 1;
+              position: relative;
+
+              .error {
+                position: absolute;
+                bottom: -35px;
+                left: 0;
+              }
+            }
+
+            input {
+              width: 100% !important;
+              margin-right: 5px;
+            }
+
+            .error-input {
+              border: 1px solid #ff6363;
+            }
+          }
+
+          // svg {
+          //   margin-left: 10px;
+          // }
+        }
+
+        &:first-child {
+          flex: 0;
+        }
+      }
+
+      .container-input-margined {
+        margin-right: 36px;
+      }
+
+      .delete-button {
+        margin-bottom: 12px;
+        color: #ff6363;
+        cursor: pointer;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .row-widget {
+        flex-direction: row;
+        align-items: center;
+        padding: 0;
+        margin-bottom: 20px;
+
+        grid-gap: 0 8px !important;
+        gap: 0 8px !important;
+
+        .inputs {
+          width: 100%;
+          background: rgba(242, 245, 248, 0.6);
+          border-radius: 8px;
+          display: flex;
+          flex-direction: column;
+
+          & > div {
+            width: 100%;
+            .select {
+              width: 100% !important;
+            }
+          }
+
+          .right-part-inputs {
+            display: flex;
+            flex-direction: row;
+
+            .container-input {
+              flex: 1;
+
+              padding: 16px;
+
+              .error {
+                position: static !important;
+                margin-bottom: 0;
+              }
+
+              &:first-child {
+                padding-right: 8px;
+              }
+
+              &:last-child {
+                padding-left: 8px;
+              }
+
+              &:nth-child(2) {
+                margin-left: 0;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    @media (max-width: 480px) {
+      .row-widget {
+        .inputs {
+          .right-part-inputs {
+            flex-direction: column;
+
+            .container-input {
+              flex: 1;
+
+              padding: 16px !important;
+
+              &:nth-child(2) {
+                padding-top: 0 !important;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

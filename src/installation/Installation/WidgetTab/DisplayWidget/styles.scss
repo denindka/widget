@@ -1,0 +1,26 @@
+.display-widget-container {
+  border-bottom: 1px solid #e6ecf5;
+  padding-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  @media (max-width: 450px) {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .select-container {
+      margin-top: 14px;
+    }
+  }
+
+  .label-container {
+    label {
+      margin-bottom: 0;
+    }
+  }
+
+  .select-container {
+    width: 216px;
+  }
+}

@@ -1,0 +1,54 @@
+.location-widget-container {
+  flex: 1;
+
+  .location {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+
+    .label {
+      font-size: 14px;
+    }
+
+    .arrows {
+      display: flex;
+
+      .icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      .left {
+        padding: 1px 19.5px;
+        text-align: center;
+        border: 1px solid rgba(0, 63, 153, 0.1);
+        border-right: none;
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+        color: #4076fb;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+      }
+
+      .right {
+        cursor: pointer;
+        text-align: center;
+        border: 1px solid rgba(0, 63, 153, 0.1);
+        border-left: none;
+        padding: 11px 19.5px;
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+        color: #4076fb;
+        display: flex;
+        align-items: center;
+      }
+
+      .active {
+        background-color: #4076fb;
+        color: #fff;
+      }
+    }
+  }
+}
