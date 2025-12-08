@@ -1,5 +1,5 @@
 import React from 'react'
-import { Menu, Text, Group, Stack, ColorInput } from '@mantine/core'
+import { Menu, Text, Group, Stack, ColorInput, Divider } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import Icon from '@/components/icon'
 
@@ -24,111 +24,128 @@ const StyleIconWidget = ({ label, modalInfo, setFormValues }) => {
   const isSizeDisabled = modalInfo.multiButtons.length > 0
 
   return (
-    <div className="style-icon-widget">
-      <Text fw={600} size="sm" mb="md">
+    <Stack gap={16}>
+      <Text fw={700} style={{ fontSize: '20px', lineHeight: '24px' }}>
         {label}
       </Text>
 
-      <Stack gap="md">
-        {/* Color Picker */}
-        <div className="col-item">
-          <div className="bordered">
-            <ColorInput
-              label={t('bot_export_modal.color_icon_widget')}
-              value={modalInfo.colorIcon}
-              onChange={value => {
-                setFormValues(value, 'colorIcon')
-              }}
-              format="hex"
-              withPicker
-            />
-          </div>
-        </div>
+      <Stack gap={16}>
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.color_icon_widget')}
+          </Text>
+          <ColorInput
+            value={modalInfo.colorIcon}
+            onChange={value => {
+              setFormValues(value, 'colorIcon')
+            }}
+            format="hex"
+            withPicker
+            size="sm"
+            style={{ width: 141 }}
+            styles={{
+              input: {
+                height: 40,
+                fontSize: '12px',
+                paddingLeft: '12px',
+                paddingRight: '12px',
+              }
+            }}
+          />
+        </Group>
 
-        {/* Icon Type Selector */}
-        <div className="col-item">
-          <div className="bordered">
-            <Text size="sm" mb="xs">
-              {t('bot_export_modal.icon_type')}
-            </Text>
-            <Menu shadow="md" width={200}>
-              <Menu.Target>
-                <Group
-                  gap="xs"
-                  style={{ cursor: 'pointer', padding: '8px', borderRadius: '4px' }}
-                  className="select-icon"
+        <Divider my={0} />
+
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.icon_type')}
+          </Text>
+          <Menu shadow="md" width={200}>
+            <Menu.Target>
+              <Group
+                gap="xs"
+                style={{ 
+                  cursor: 'pointer', 
+                  height: 40,
+                  padding: '0 16px', 
+                  borderRadius: '4px',
+                  border: '1px solid var(--mantine-color-gray-4)',
+                  backgroundColor: 'var(--mantine-color-white)',
+                  minWidth: 200,
+                }}
+              >
+                <Icon vendor="twintwoo" name={currentTypeIcon.icon} style={{ width: 20, height: 20 }} />
+                <Icon name="chevron-down" style={{ width: 20, height: 20 }} />
+              </Group>
+            </Menu.Target>
+
+            <Menu.Dropdown>
+              {Object.values(typesIcons).map(iconType => (
+                <Menu.Item
+                  key={iconType.name}
+                  onClick={() => setFormValues(iconType.name, 'typeIcon')}
+                  leftSection={<Icon vendor="twintwoo" name={iconType.icon} />}
                 >
-                  <Icon vendor="twintwoo" name={currentTypeIcon.icon} />
-                  <Icon name="chevron-down" className="chevron-down" />
-                </Group>
-              </Menu.Target>
+                  {iconType.name}
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>
+        </Group>
 
+        <Divider my={0} />
+
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.icon_size')}
+          </Text>
+          <Menu
+            shadow="md"
+            width={200}
+            disabled={isSizeDisabled}
+          >
+            <Menu.Target>
+              <Group
+                gap="xs"
+                style={{
+                  cursor: isSizeDisabled ? 'not-allowed' : 'pointer',
+                  height: 40,
+                  padding: '0 16px',
+                  borderRadius: '4px',
+                  border: '1px solid var(--mantine-color-gray-4)',
+                  backgroundColor: 'var(--mantine-color-white)',
+                  minWidth: 200,
+                  opacity: isSizeDisabled ? 0.5 : 1,
+                }}
+              >
+                <Text size="sm" fw={400} style={{ fontSize: '16px' }}>
+                  {isSizeDisabled ? 'M' : modalInfo.sizeIcon[0].toUpperCase()}
+                </Text>
+                <Icon name="chevron-down" style={{ width: 20, height: 20 }} />
+              </Group>
+            </Menu.Target>
+
+            {!isSizeDisabled && (
               <Menu.Dropdown>
-                {Object.values(typesIcons).map(iconType => (
+                {sizeIcons.map(size => (
                   <Menu.Item
-                    key={iconType.name}
-                    onClick={() => setFormValues(iconType.name, 'typeIcon')}
-                    leftSection={<Icon vendor="twintwoo" name={iconType.icon} />}
+                    key={size.name}
+                    onClick={() => setFormValues(size.name, 'sizeIcon')}
+                    leftSection={
+                      <div className={`type-icon type-icon-size ${size.name}`}>
+                        <Icon vendor="twintwoo" name="icon_size" />
+                      </div>
+                    }
                   >
-                    {iconType.name}
+                    {size.name}
                   </Menu.Item>
                 ))}
               </Menu.Dropdown>
-            </Menu>
-          </div>
-        </div>
-
-        {/* Icon Size Selector */}
-        <div className="col-item">
-          <div className="bordered">
-            <Text size="sm" mb="xs">
-              {t('bot_export_modal.icon_size')}
-            </Text>
-            <Menu
-              shadow="md"
-              width={200}
-              disabled={isSizeDisabled}
-            >
-              <Menu.Target>
-                <Group
-                  gap="xs"
-                  style={{
-                    cursor: isSizeDisabled ? 'not-allowed' : 'pointer',
-                    padding: '8px',
-                    borderRadius: '4px',
-                    opacity: isSizeDisabled ? 0.5 : 1,
-                  }}
-                  className="size-icon"
-                >
-                  <Text size="sm" fw={500}>
-                    {isSizeDisabled ? 'M' : modalInfo.sizeIcon[0].toUpperCase()}
-                  </Text>
-                  <Icon name="chevron-down" className="chevron-down" />
-                </Group>
-              </Menu.Target>
-
-              {!isSizeDisabled && (
-                <Menu.Dropdown>
-                  {sizeIcons.map(size => (
-                    <Menu.Item
-                      key={size.name}
-                      onClick={() => setFormValues(size.name, 'sizeIcon')}
-                      leftSection={
-                        <div className={`type-icon type-icon-size ${size.name}`}>
-                          <Icon vendor="twintwoo" name="icon_size" />
-                        </div>
-                      }
-                    >
-                      {size.name}
-                    </Menu.Item>
-                  ))}
-                </Menu.Dropdown>
-              )}
-            </Menu>
-          </div>
-        </div>
+            )}
+          </Menu>
+        </Group>
       </Stack>
-    </div>
+    </Stack>
   )
 }
 

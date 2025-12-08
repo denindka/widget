@@ -1,11 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react'
-
+import React, { useState } from 'react'
+import { Group, Stack, TextInput, Menu, ActionIcon, Text } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
+import { useClickOutside } from '@mantine/hooks'
 import Icon from '@/components/icon'
 
-import './styles.scss'
-
 const ItemButton = ({
-  translate,
   button,
   options,
   multiButtons,
@@ -14,26 +13,12 @@ const ItemButton = ({
   errorsForm,
   buttonsData,
   setErrorsForm,
+  dragHandleProps,
 }) => {
+  const { t: translate } = useTranslation()
   const buttonData = buttonsData[button.name]
-
-  const [isShowMultiButtonSelect, setIsShowMultiButtonSelect] = useState(false)
-
-  const selectRef = useRef(false)
-
-  const handleOutsideClick = e => {
-    if (selectRef.current && !selectRef.current.contains(e.target)) {
-      setIsShowMultiButtonSelect(false)
-    }
-  }
-
-  useEffect(() => {
-    document.addEventListener('click', handleOutsideClick)
-
-    return () => {
-      document.removeEventListener('click', handleOutsideClick)
-    }
-  }, [])
+  const [opened, setOpened] = useState(false)
+  const menuRef = useClickOutside(() => setOpened(false))
 
   const deleteMuliButton = index => {
     let newMultiButtons = multiButtons.filter((button, i) => index !== i)
@@ -70,106 +55,102 @@ const ItemButton = ({
   }
 
   return (
-    <div className="row-widget">
-      <div className="draggable-icon-container">
-        <Icon className="draggable-icon" name="icon-drag" vendor="twintwoo" />
-      </div>
+    <Group align="flex-start" gap="md" wrap="nowrap">
+      {/* Drag Handle */}
+      <ActionIcon
+        variant="subtle"
+        size="lg"
+        style={{ cursor: 'grab' }}
+        {...dragHandleProps}
+      >
+        <Icon name="icon-drag" vendor="twintwoo" />
+      </ActionIcon>
 
-      <div className="inputs">
-        <div className="container-input">
-          <div
-            className={`select ${button.name === 'chatbot' && 'select-disabled'}`}
-            ref={selectRef}
-            onClick={() => {
-              if (button.name !== 'chatbot') {
-                setIsShowMultiButtonSelect(true)
-              }
-            }}
-          >
-            <div className="select-container">
+      {/* Inputs */}
+      <Stack gap="xs" style={{ flex: 1 }}>
+        {/* Button Type Selector */}
+        <div ref={menuRef}>
+          {button.name === 'chatbot' ? (
+            <Group gap="xs" p="xs" style={{ border: '1px solid #e6ecf0', borderRadius: '4px' }}>
               <Icon name={buttonData.icon} vendor="twintwoo" />
-              <span className="size">{buttonData.title}</span>
-            </div>
-            {button.name !== 'chatbot' && <Icon name="chevron-down" className="chevron-down" />}
-            {isShowMultiButtonSelect && (
-              <div className="options">
-                {options.length &&
-                  options.map(option => {
-                    return (
-                      <div
-                        className="option"
-                        key={option.title}
-                        onClick={() => {
-                          if (buttonsData[option.name].isLink) {
-                            onChange(option.name, 'name', option.tooltip, true)
-                          } else {
-                            onChange(option.name, 'name', option.tooltip)
-                          }
-                        }}
-                      >
-                        <Icon name={option.icon} vendor="twintwoo" />
-                        <span>{option.title}</span>
-                      </div>
-                    )
-                  })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="right-part-inputs">
-          <div className="container-input">
-            <div>
-              <label htmlFor="">{translate('editor_module.node_details.form.placeholder')}</label>
-            </div>
-            <div className="input-details">
-              <div>
-                <input
-                  type="text"
-                  defaultValue={button.tooltip}
-                  className={`${errorsForm[button.name]?.tooltip ? 'error-input' : ''}`}
-                  onChange={e => {
-                    onChange(e.target.value, 'tooltip')
-                    validateField(e.target.value, button.name, 'tooltip')
+              <Text size="sm">{buttonData.title}</Text>
+            </Group>
+          ) : (
+            <Menu opened={opened} onChange={setOpened} shadow="md">
+              <Menu.Target>
+                <Group
+                  gap="xs"
+                  p="xs"
+                  style={{
+                    cursor: 'pointer',
+                    border: '1px solid #e6ecf0',
+                    borderRadius: '4px',
                   }}
-                />
+                >
+                  <Icon name={buttonData.icon} vendor="twintwoo" />
+                  <Text size="sm">{buttonData.title}</Text>
+                  <Icon name="chevron-down" />
+                </Group>
+              </Menu.Target>
 
-                {errorsForm[button.name]?.tooltip && (
-                  <div className="error">{errorsForm[button.name].tooltip}</div>
-                )}
-              </div>
-            </div>
-          </div>
-          {buttonData.isLink && (
-            <div className="container-input">
-              <div>
-                <label htmlFor="">{translate('editor_module.node_details.action.link')}</label>
-              </div>
-              <div className="input-details">
-                <div>
-                  <input
-                    type="text"
-                    defaultValue={button.href}
-                    className={`${errorsForm[button.name]?.href ? 'error-input' : ''}`}
-                    onChange={e => {
-                      onChange(e.target.value, 'href')
-
-                      validateField(e.target.value, button.name, 'href')
+              <Menu.Dropdown>
+                {options.map(option => (
+                  <Menu.Item
+                    key={option.title}
+                    onClick={() => {
+                      if (buttonsData[option.name].isLink) {
+                        onChange(option.name, 'name', option.tooltip, true)
+                      } else {
+                        onChange(option.name, 'name', option.tooltip)
+                      }
+                      setOpened(false)
                     }}
-                  />
-                  {errorsForm[button.name]?.href && (
-                    <div className="error">{errorsForm[button.name].href}</div>
-                  )}
-                </div>
-              </div>
-            </div>
+                    leftSection={<Icon name={option.icon} vendor="twintwoo" />}
+                  >
+                    {option.title}
+                  </Menu.Item>
+                ))}
+              </Menu.Dropdown>
+            </Menu>
           )}
         </div>
-      </div>
+
+        {/* Tooltip Input */}
+        <TextInput
+          label={translate('editor_module.node_details.form.placeholder')}
+          value={button.tooltip || ''}
+          error={errorsForm[button.name]?.tooltip}
+          onChange={e => {
+            onChange(e.target.value, 'tooltip')
+            validateField(e.target.value, button.name, 'tooltip')
+          }}
+        />
+
+        {/* Link Input */}
+        {buttonData.isLink && (
+          <TextInput
+            label={translate('editor_module.node_details.action.link')}
+            value={button.href || ''}
+            error={errorsForm[button.name]?.href}
+            onChange={e => {
+              onChange(e.target.value, 'href')
+              validateField(e.target.value, button.name, 'href')
+            }}
+          />
+        )}
+      </Stack>
+
+      {/* Delete Button */}
       {(button.name !== 'chatbot' || (button.name === 'chatbot' && multiButtons.length === 1)) && (
-        <Icon className="delete-button" onClick={() => deleteMuliButton(index)} name="x" />
+        <ActionIcon
+          variant="subtle"
+          color="red"
+          onClick={() => deleteMuliButton(index)}
+        >
+          <Icon name="x" />
+        </ActionIcon>
       )}
-    </div>
+    </Group>
   )
 }
 

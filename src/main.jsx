@@ -5,7 +5,7 @@ import { I18nextProvider } from 'react-i18next'
 import '@mantine/core/styles.css'
 import i18n from './i18n'
 import App from './App'
-import './styles/index.scss'
+
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

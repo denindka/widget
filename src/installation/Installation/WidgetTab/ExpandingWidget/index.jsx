@@ -1,96 +1,106 @@
 import React from 'react'
-import { Toggle } from '../../../UI'
+import { Text, Stack, NumberInput, Switch, Group, Divider } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 
-import './styles.scss'
+const ExpandingWidget = ({ modalInfo, setFormValues, label }) => {
+  const { t } = useTranslation()
 
-const ExpandingWidget = ({ translate, modalInfo, setFormValues, label, dispatch }) => {
   return (
-    <div className="expanding-widget-container">
-      <h4>{label}</h4>
-      <div className="col-item">
-        <div className="bordered">
-          <span className="label">
-            {translate('bot_export_modal.timing_for_widget_auto_opening')}
-          </span>
-          <div className="container-input">
-            <input
-              pattern="[0-9]*"
-              onChange={e => {
-                if (e.target.validity.valid && e.target.value <= 100) {
-                  setFormValues(e.target.value, 'widgetAutoOpening')
-                }
-              }}
-              // onBlur={e => {
-              //   if (!Number(e.target.value)) {
-              //     setFormValues(1, 'sideIndent')
-              //   }
-              // }}
-              value={modalInfo.widgetAutoOpening}
-              type="text"
-            />
-            <span style={{ right: 10 }} className="placeholder">
-              s
-            </span>
-          </div>
-        </div>
-      </div>
+    <Stack gap={16}>
+      <Text fw={700} style={{ fontSize: '20px', lineHeight: '24px' }}>
+        {label}
+      </Text>
 
-      <div className="col-item">
-        <div className="bordered toogler">
-          <span className="label">
-            {translate('bot_export_modal.auto_opening_mobile')}
-            <span className="mobile">mobile</span>
-          </span>
-          <Toggle
-            active={modalInfo.isAutoOpening}
-            onChange={value => setFormValues(value, 'isAutoOpening')}
+      <Stack gap={16}>
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.timing_for_widget_auto_opening')}
+          </Text>
+          <NumberInput
+            value={Number(modalInfo.widgetAutoOpening)}
+            onChange={value => {
+              const numValue = Number(value) || 0
+              if (numValue >= 0 && numValue <= 100) {
+                setFormValues(numValue, 'widgetAutoOpening')
+              }
+            }}
+            min={0}
+            max={100}
+            rightSection="s"
+            rightSectionWidth={30}
+            size="sm"
+            style={{ width: 140 }}
+            styles={{
+              input: {
+                height: 40,
+                fontSize: '16px',
+                paddingLeft: '16px',
+                paddingRight: '30px',
+              }
+            }}
           />
+        </Group>
 
-        </div>
-      </div>
+        <Divider my={0} />
 
-      <div className="col-item">
-        <div className="bordered">
-          <span className="label">
-            {translate('bot_export_modal.auto_opening_size')}
-            <span className="mobile">mobile</span>
-          </span>
-          <div className="container-input">
-            <input
-              pattern="[0-9]*"
-              onChange={e => {
-                if (e.target.validity.valid && e.target.value <= 1000) {
-                  setFormValues(e.target.value, 'autoSizeMobile')
-                }
-              }}
-              onBlur={e => {
-                if (e.target.value > 100 || e.target.value < 50) {
-                  setFormValues(100, 'autoSizeMobile')
-                }
-              }}
-              value={modalInfo.autoSizeMobile}
-              type="text"
-            />
-            <span style={{ right: 10 }} className="placeholder">
-              %
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="col-item">
-        <div className="bordered toogler">
-          <span className="label">
-            {translate('bot_export_modal.indents_at_chatbot_window_mobile')}
-            <span className="mobile">mobile</span>
-          </span>
-          <Toggle
-            active={modalInfo.isIndentMobile}
-            onChange={value => setFormValues(value, 'isIndentMobile')}
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.auto_opening_mobile')}
+          </Text>
+          <Switch
+            checked={modalInfo.isAutoOpening}
+            onChange={(e) => setFormValues(e.target.checked, 'isAutoOpening')}
           />
-        </div>
-      </div>
-    </div>
+        </Group>
+
+        <Divider my={0} />
+
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.auto_opening_size')}
+          </Text>
+          <NumberInput
+            value={Number(modalInfo.autoSizeMobile)}
+            onChange={value => {
+              const numValue = Number(value) || 100
+              if (numValue >= 50 && numValue <= 100) {
+                setFormValues(numValue, 'autoSizeMobile')
+              } else if (numValue > 100) {
+                setFormValues(100, 'autoSizeMobile')
+              } else if (numValue < 50) {
+                setFormValues(50, 'autoSizeMobile')
+              }
+            }}
+            min={50}
+            max={100}
+            rightSection="%"
+            rightSectionWidth={30}
+            size="sm"
+            style={{ width: 140 }}
+            styles={{
+              input: {
+                height: 40,
+                fontSize: '16px',
+                paddingLeft: '16px',
+                paddingRight: '30px',
+              }
+            }}
+          />
+        </Group>
+
+        <Divider my={0} />
+
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.indents_at_chatbot_window_mobile')}
+          </Text>
+          <Switch
+            checked={modalInfo.isIndentMobile}
+            onChange={(e) => setFormValues(e.target.checked, 'isIndentMobile')}
+          />
+        </Group>
+      </Stack>
+    </Stack>
   )
 }
 

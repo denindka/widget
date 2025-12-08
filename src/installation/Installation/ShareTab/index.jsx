@@ -1,21 +1,18 @@
-import React from 'react'
+import React, { useRef } from 'react'
+import { Text, Stack, NumberInput, Select, Switch, Group, Button, Textarea, Divider } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import Icon from '@/components/icon'
 
-import { Select, Toggle } from '../../UI'
-import './styles.scss'
-import '../styles.scss'
-
 const Share = ({
-  shortLinkRef,
   copyCodeToClipboard,
-  embedRef,
   shortLink,
-  t,
   setIsNeedToSave,
   onSubmit,
-  dispatch,
   iframe,
 }) => {
+  const { t } = useTranslation()
+  const embedRef = useRef(null)
+
   const setFormValues = (value, name) => {
     setIsNeedToSave(true)
 
@@ -26,16 +23,15 @@ const Share = ({
     }
   }
 
-  const optionsAligment = () => [
+  const unitOptions = [
     { value: 'px', label: 'px' },
     { value: '%', label: '%' },
   ]
 
-  const getUnits = () => {
+  const getWidthUnit = () => {
     if (iframe.iframeWidth <= 100) {
       return '%'
     }
-
     return 'px'
   }
 
@@ -49,139 +45,215 @@ const Share = ({
     gyroscope; picture-in-picture" allowfullscreen>
   </iframe>`
 
+  const handleWidthChange = (value) => {
+    const numValue = Number(value) || 0
+    const unit = iframe.unitIframeW || getWidthUnit()
+    
+    if (unit === '%') {
+      if (numValue > 100) {
+        setFormValues(100, 'iframeWidth')
+      } else if (numValue < 20) {
+        setFormValues(20, 'iframeWidth')
+      } else {
+        setFormValues(numValue, 'iframeWidth')
+      }
+    } else {
+      if (numValue < 320) {
+        setFormValues(320, 'iframeWidth')
+      } else {
+        setFormValues(numValue, 'iframeWidth')
+      }
+    }
+  }
+
+  const handleHeightChange = (value) => {
+    const numValue = Number(value) || 0
+    const unit = iframe.unitIframeH || 'px'
+    
+    if (unit === '%') {
+      if (numValue > 100) {
+        setFormValues(100, 'iframeHeight')
+      } else if (numValue < 20) {
+        setFormValues(20, 'iframeHeight')
+      } else {
+        setFormValues(numValue, 'iframeHeight')
+      }
+    } else {
+      if (numValue < 320) {
+        setFormValues(320, 'iframeHeight')
+      } else {
+        setFormValues(numValue, 'iframeHeight')
+      }
+    }
+  }
+
+  const handleWidthUnitChange = (value) => {
+    if (value === 'px') {
+      setFormValues({ unitIframeW: value, iframeWidth: 560 })
+    } else {
+      setFormValues({ unitIframeW: value, iframeWidth: 100 })
+    }
+  }
+
+  const handleHeightUnitChange = (value) => {
+    if (value === 'px') {
+      setFormValues({ unitIframeH: value, iframeHeight: 600 })
+    } else {
+      setFormValues({ unitIframeH: value, iframeHeight: 100 })
+    }
+  }
+
   return (
-    <div className="iframe-container-outside">
-      <div className="d-flex justify-content-between align-items-center">
-        <label>{t('bot_export_modal.set_to_fullscreen')}</label>
-        <Toggle
-          active={!iframe.fullIframe}
-          onChange={() => {
-            setFormValues(!iframe.fullIframe, 'fullIframe')
-          }}
+    <Stack gap={32}>
+      {/* Fullscreen Toggle */}
+      <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+        <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+          {t('bot_export_modal.set_to_fullscreen')}
+        </Text>
+        <Switch
+          checked={!iframe.fullIframe}
+          onChange={e => setFormValues(!e.currentTarget.checked, 'fullIframe')}
         />
-      </div>
+      </Group>
 
+      {/* Width and Height Settings */}
       {!iframe.fullIframe && (
-        <div className="settings-widget">
-          <div className="d-flex justify-content-between align-items-center row-iframe-settings">
-            <label className="label">{t('bot_export_modal.width')}</label>
-            <div className="d-flex inputs-container">
-              <div className="container-input">
-                <Icon className="icon-width" name="icon-width" vendor="twintwoo" />
-                <input
-                  pattern="[0-9]*"
-                  onChange={e => {
-                    if (e.target.validity.valid) {
-                      setFormValues(e.target.value, 'iframeWidth')
+        <Stack gap={16}>
+          <Text fw={700} style={{ fontSize: '20px', lineHeight: '24px' }}>
+            Size
+          </Text>
+          <Stack gap={16}>
+            <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+              <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+                {t('bot_export_modal.width')}
+              </Text>
+              <Group gap={4} align="center">
+                <NumberInput
+                  value={Number(iframe.iframeWidth)}
+                  onChange={handleWidthChange}
+                  min={iframe.unitIframeW === '%' ? 20 : 320}
+                  max={iframe.unitIframeW === '%' ? 100 : undefined}
+                  size="sm"
+                  style={{ width: 140 }}
+                  styles={{
+                    input: {
+                      height: 40,
+                      fontSize: '16px',
+                      paddingLeft: '16px',
+                      paddingRight: '40px',
                     }
                   }}
-                  onBlur={e => {
-                    if (e.target.value > 100 && iframe.unitIframeW === '%') {
-                      setFormValues(100, 'iframeWidth')
-                    }
-
-                    if (e.target.value < 20 && iframe.unitIframeW === '%') {
-                      setFormValues(20, 'iframeWidth')
-                    }
-
-                    if (e.target.value < 320 && iframe.unitIframeW === 'px') {
-                      setFormValues(320, 'iframeWidth')
-                    }
-                  }}
-                  value={iframe.iframeWidth}
-                  type="text"
                 />
-                {/* <span className="placeholder">px</span> */}
-              </div>
-
-              <div className="select-container">
                 <Select
-                  options={optionsAligment()}
-                  defaultValue={getUnits()}
-                  defaultLabel={getUnits()}
-                  onChange={e => {
-                    if (e.value === 'px') {
-                      setFormValues({ unitIframeW: e.value, iframeWidth: 560 })
-                    } else {
-                      setFormValues({ unitIframeW: e.value, iframeWidth: 100 })
+                  data={unitOptions}
+                  value={iframe.unitIframeW || getWidthUnit()}
+                  onChange={handleWidthUnitChange}
+                  size="sm"
+                  styles={{
+                    root: {
+                      width: 80,
+                    },
+                    input: {
+                      height: 40,
+                      fontSize: '16px',
+                      paddingLeft: '16px',
+                      paddingRight: '12px',
                     }
                   }}
                 />
-              </div>
-            </div>
-          </div>
+              </Group>
+            </Group>
 
-          <div className="d-flex justify-content-between row-iframe-settings">
-            <label className="label">{t('bot_export_modal.height')}</label>
-            <div className="d-flex inputs-container">
-              <div className="container-input">
-                <Icon className="icon-width" name="icon-width" vendor="twintwoo" />
-                <input
-                  pattern="[0-9]*"
-                  onChange={e => {
-                    if (e.target.validity.valid) {
-                      setFormValues(e.target.value, 'iframeHeight')
+            <Divider my={0} />
+
+            <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+              <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+                {t('bot_export_modal.height')}
+              </Text>
+              <Group gap={4} align="center">
+                <NumberInput
+                  value={Number(iframe.iframeHeight)}
+                  onChange={handleHeightChange}
+                  min={iframe.unitIframeH === '%' ? 20 : 320}
+                  max={iframe.unitIframeH === '%' ? 100 : undefined}
+                  size="sm"
+                  style={{ width: 140 }}
+                  styles={{
+                    input: {
+                      height: 40,
+                      fontSize: '16px',
+                      paddingLeft: '16px',
+                      paddingRight: '40px',
                     }
                   }}
-                  onBlur={e => {
-                    if (e.target.value > 100 && iframe.unitIframeH === '%') {
-                      setFormValues(100, 'iframeHeight')
-                    }
-                    if (e.target.value < 20 && iframe.unitIframeH === '%') {
-                      setFormValues(20, 'iframeHeight')
-                    }
-
-                    if (e.target.value < 320 && iframe.unitIframeH === 'px') {
-                      setFormValues(320, 'iframeHeight')
-                    }
-                  }}
-                  value={iframe.iframeHeight}
-                  type="text"
                 />
-                {/* <span className="placeholder">px</span> */}
-              </div>
-              <div className="select-container">
                 <Select
-                  options={optionsAligment()}
-                  defaultValue={iframe.unitIframeH || 'px'}
-                  defaultLabel={iframe.unitIframeH || 'px'}
-                  onChange={e => {
-                    if (e.value === 'px') {
-                      setFormValues({ unitIframeH: e.value, iframeHeight: 600 })
-                    } else {
-                      setFormValues({ unitIframeH: e.value, iframeHeight: 100 })
+                  data={unitOptions}
+                  value={iframe.unitIframeH || 'px'}
+                  onChange={handleHeightUnitChange}
+                  size="sm"
+                  styles={{
+                    root: {
+                      width: 80,
+                    },
+                    input: {
+                      height: 40,
+                      fontSize: '16px',
+                      paddingLeft: '16px',
+                      paddingRight: '12px',
                     }
                   }}
                 />
-              </div>
-            </div>
-          </div>
-        </div>
+              </Group>
+            </Group>
+          </Stack>
+        </Stack>
       )}
 
-      <div className="bordered"></div>
-
-      <div className="input-container">
-        <div className="embed-code-header">
-          <h4 className="with-tooltip">
-            <span>{t('bot_export_modal.embed_code')}</span>
-          </h4>
-          <div className="buttons-container">
-            <button
-              onMouseUp={e => {
-                e.preventDefault()
-                copyCodeToClipboard(embedRef)
-              }}
-              className="white-btn"
-            >
-              <Icon className="icon" name="copy" />
-              <span>{t('bot_export_modal.copy_button')}</span>
-            </button>
-          </div>
-        </div>
-        <textarea ref={embedRef} readOnly value={iframeCode} rows={5} />
-      </div>
-    </div>
+      {/* Embed Code */}
+      <Stack gap={16}>
+        <Group justify="space-between" align="center">
+          <Text fw={700} style={{ fontSize: '24px', lineHeight: '32px' }}>
+            {t('bot_export_modal.embed_code')}
+          </Text>
+          <Button
+            variant="outline"
+            leftSection={<Icon name="copy" />}
+            onClick={() => copyCodeToClipboard(embedRef)}
+            size="sm"
+            styles={{
+              root: {
+                borderColor: '#000000',
+                height: '36px',
+                fontSize: '14px',
+                lineHeight: '16px',
+                letterSpacing: '0.14px',
+                borderRadius: '8px',
+              }
+            }}
+          >
+            {t('bot_export_modal.copy_button')}
+          </Button>
+        </Group>
+        <Textarea 
+          ref={embedRef} 
+          readOnly 
+          value={iframeCode} 
+          rows={5}
+          styles={{
+            input: {
+              backgroundColor: '#e9ecef',
+              fontFamily: "'Space Mono', monospace",
+              fontSize: '12px',
+              lineHeight: 'normal',
+              letterSpacing: '-0.24px',
+              padding: '12px',
+              borderRadius: '4px',
+            }
+          }}
+        />
+      </Stack>
+    </Stack>
   )
 }
 

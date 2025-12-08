@@ -1,166 +1,132 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState } from 'react'
+import { Text, Stack, Menu, Group, Switch, Divider } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import Icon from '@/components/icon'
-import { Toggle } from '../../../UI'
 
-import './styles.scss'
+import './animations.scss'
 
-const getAnimationName = (value, translate) => {
+const getAnimationName = (value, t) => {
   if (value === 'coin') {
-    return translate('bot_export_modal.coin_animation_name')
+    return t('bot_export_modal.coin_animation_name')
   }
 
-  return translate('bot_export_modal.circle_animation_name')
+  return t('bot_export_modal.circle_animation_name')
 }
 
-const AnimationWidget = ({ translate, modalInfo, setFormValues, label, avatar }) => {
-  const [showTypeIcons, setShowTypeIcons] = useState(false)
-  const [showSizeIcons, setShowSizeIcons] = useState(false)
-
-  const typeIconRef = useRef(null)
-  const sizeIconRef = useRef(null)
-
-  const handleOutsideClick = e => {
-    if (typeIconRef.current && !typeIconRef.current.contains(e.target)) {
-      setShowTypeIcons(false)
-    }
-
-    if (sizeIconRef.current && !sizeIconRef.current.contains(e.target)) {
-      setShowSizeIcons(false)
-    }
-  }
-
-  useEffect(() => {
-    document.addEventListener('click', handleOutsideClick)
-
-    return () => {
-      document.removeEventListener('click', handleOutsideClick)
-    }
-  }, [])
+const AnimationWidget = ({ modalInfo, setFormValues, label, avatar }) => {
+  const { t } = useTranslation()
+  const [opened, setOpened] = useState(false)
 
   return (
-    <div className="animation-widget-container">
-      <h4>{label}</h4>
+    <Stack gap={16}>
+      <Text fw={700} style={{ fontSize: '20px', lineHeight: '24px' }}>
+        {label}
+      </Text>
 
-      <div className="col-item">
-        <div className="bordered toogler">
-          <span className="label">{translate('bot_export_modal.icon_avatar_animation')}</span>
-          <Toggle
-            active={modalInfo.isIconAnimation}
-            onChange={value => setFormValues(value, 'isIconAnimation')}
+      <Stack gap={16}>
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.icon_avatar_animation')}
+          </Text>
+          <Switch
+            checked={modalInfo.isIconAnimation}
+            onChange={(e) => setFormValues(e.target.checked, 'isIconAnimation')}
           />
-          <div className="help-popup-container">
-          </div>
-        </div>
-      </div>
+        </Group>
 
-      <div className="col-item">
-        <div className="bordered">
-          <span className="label">{translate('bot_export_modal.animation_type')}</span>
-          <div className="size-icon" ref={sizeIconRef}>
-            <div
-              onClick={() => {
-                if (!modalInfo.isIconAnimation) return
-                setShowSizeIcons(true)
-              }}
-            >
-              <div className={`select ${!modalInfo.isIconAnimation && 'select-disabled'}`}>
-                <span className="size">{getAnimationName(modalInfo.animationType, translate)}</span>
-                <Icon name="chevron-down" className="chevron-down" />
-              </div>
-            </div>
+        <Divider my={0} />
 
-            {showSizeIcons && (
-              <div className="popup-icons-container">
-                <div
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.animation_type')}
+          </Text>
+          <Menu
+            shadow="md"
+            width={200}
+            opened={opened}
+            onChange={setOpened}
+            disabled={!modalInfo.isIconAnimation}
+          >
+            <Menu.Target>
+              <Group
+                gap="xs"
+                style={{
+                  cursor: modalInfo.isIconAnimation ? 'pointer' : 'not-allowed',
+                  height: 40,
+                  padding: '0 16px',
+                  borderRadius: '4px',
+                  border: '1px solid var(--mantine-color-gray-4)',
+                  backgroundColor: 'var(--mantine-color-white)',
+                  minWidth: 200,
+                  opacity: modalInfo.isIconAnimation ? 1 : 0.5,
+                }}
+              >
+                <Text size="sm" fw={400} style={{ fontSize: '16px' }}>
+                  {getAnimationName(modalInfo.animationType, t)}
+                </Text>
+                <Icon name="chevron-down" className="chevron-down" style={{ width: 20, height: 20 }} />
+              </Group>
+            </Menu.Target>
+
+            {modalInfo.isIconAnimation && (
+              <Menu.Dropdown>
+                <Menu.Item
                   onClick={() => {
-                    setShowSizeIcons(false)
+                    setOpened(false)
                     setFormValues('coin', 'animationType')
                   }}
                 >
-                  <div className="type-icon type-icon-animation">
-                    <div className="circle animation-coin">
-                      <Icon className="icon" name="icon_animation_chat" vendor="twintwoo" />
-
-                      <div className="img-container">
-                        <Icon className="img" name="icon_animation" vendor="twintwoo" />
-                        {/* <img
-                          className="img"
-                          src="https://images.unsplash.com/photo-1612151855475-877969f4a6cc?ixid=MnwxMjA3fDB8MHxzZWFyY2h8MXx8aGQlMjBpbWFnZXxlbnwwfHwwfHw%3D&ixlib=rb-1.2.1&w=1000&q=80"
-                          alt=""
-                        /> */}
+                  <Group gap="md">
+                    <div className="type-icon type-icon-animation">
+                      <div className="circle animation-coin">
+                        <Icon className="icon" name="icon_animation_chat" vendor="twintwoo" />
+                        <div className="img-container">
+                          <Icon className="img" name="icon_animation" vendor="twintwoo" />
+                        </div>
+                        <div className="circle-animation"></div>
                       </div>
-                      <div className="circle-animation"></div>
                     </div>
-                  </div>
-                  <span className="animation-name">
-                    {translate('bot_export_modal.coin_animation_name')}
-                  </span>
-                </div>
+                    <Text size="sm">{t('bot_export_modal.coin_animation_name')}</Text>
+                  </Group>
+                </Menu.Item>
 
-                <div
+                <Menu.Item
                   onClick={() => {
-                    setShowSizeIcons(false)
+                    setOpened(false)
                     setFormValues('full_circle', 'animationType')
                   }}
                 >
-                  <div className="type-icon type-icon-animation">
-                    <div className="circle animation-circle">
-                      <Icon className="icon" name="icon_animation_chat" vendor="twintwoo" />
-
-                      <div className="img-container">
-                        <Icon className="img" name="icon_animation" vendor="twintwoo" />
-                        {/* <img className="img" src={avatar} alt="" /> */}
+                  <Group gap="md">
+                    <div className="type-icon type-icon-animation">
+                      <div className="circle animation-circle">
+                        <Icon className="icon" name="icon_animation_chat" vendor="twintwoo" />
+                        <div className="img-container">
+                          <Icon className="img" name="icon_animation" vendor="twintwoo" />
+                        </div>
+                        <div className="circle-animation"></div>
                       </div>
-                      <div className="circle-animation"></div>
                     </div>
-                  </div>
-                  <span className="animation-name">
-                    {translate('bot_export_modal.circle_animation_name')}
-                  </span>
-                </div>
-              </div>
+                    <Text size="sm">{t('bot_export_modal.circle_animation_name')}</Text>
+                  </Group>
+                </Menu.Item>
+              </Menu.Dropdown>
             )}
-          </div>
-        </div>
-      </div>
+          </Menu>
+        </Group>
 
-      <div className="col-item">
-        <div className="bordered toogler">
-          <span className="label">{translate('bot_export_modal.ripple')}</span>
-          <Toggle active={modalInfo.isRipple} onChange={value => setFormValues(value, 'isRipple')} />
-          <div className="help-popup-container">
-          </div>
-        </div>
-      </div>
+        <Divider my={0} />
 
-      {/* <div className="col-item">
-        <div className="bordered">
-          <span className="label">{translate('bot_export_modal.delay')}</span>
-          <div className="container-input">
-            <input
-              // disabled={!modalInfo.isRipple && !modalInfo.isIconAnimation}
-              disabled
-              pattern="[0-9]*"
-              onChange={e => {
-                if (e.target.validity.valid && e.target.value <= 100) {
-                  setFormValues(e.target.value, 'delayAnimation')
-                }
-              }}
-              onBlur={e => {
-                if (!Number(e.target.value)) {
-                  setFormValues(5, 'delayAnimation')
-                }
-              }}
-              value={modalInfo.delayAnimation}
-              type="text"
-            />
-            <span style={{ right: 10 }} className="placeholder">
-              s
-            </span>
-          </div>
-        </div>
-      </div> */}
-    </div>
+        <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+          <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+            {t('bot_export_modal.ripple')}
+          </Text>
+          <Switch
+            checked={modalInfo.isRipple}
+            onChange={(e) => setFormValues(e.target.checked, 'isRipple')}
+          />
+        </Group>
+      </Stack>
+    </Stack>
   )
 }
 

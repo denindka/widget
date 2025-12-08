@@ -1,44 +1,39 @@
 import React from 'react'
+import { Select, Group, Stack, Text } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 
-import { Select } from '../../../UI'
+const DisplayWidget = ({ setFormValues, modalInfo }) => {
+  const { t } = useTranslation()
 
-import './styles.scss'
+  const options = [
+    { value: 'mobile', label: t('bot_export_modal.display_widget_mobile') },
+    { value: 'desktop', label: t('bot_export_modal.display_widget_desktop') },
+    { value: 'all', label: t('bot_export_modal.display_widget_any') },
+  ]
 
-const options = translate => [
-  { value: 'mobile', label: translate('bot_export_modal.display_widget_mobile') },
-  { value: 'desktop', label: translate('bot_export_modal.display_widget_desktop') },
-  { value: 'all', label: translate('bot_export_modal.display_widget_any') },
-]
-
-const getDefaultLabel = (value, translate) => {
-  if (value === 'mobile') {
-    return translate('bot_export_modal.display_widget_mobile')
-  }
-
-  if (value === 'desktop') {
-    return translate('bot_export_modal.display_widget_desktop')
-  }
-
-  if (value === 'all') {
-    return translate('bot_export_modal.display_widget_any')
-  }
-}
-
-const DisplayWidget = ({ translate, setFormValues, modalInfo }) => {
   return (
-    <div className="col-item display-widget-container">
-      <label htmlFor="">{translate('bot_export_modal.display_widget_label')}</label>
-      <div className="select-container">
-        <Select
-          options={options(translate)}
-          defaultValue={modalInfo.device}
-          defaultLabel={getDefaultLabel(modalInfo.device, translate)}
-          onChange={e => {
-            setFormValues(e.value, 'device')
-          }}
-        />
-      </div>
-    </div>
+    <Group gap={4} align="center" wrap="nowrap" style={{ minHeight: 40 }}>
+      <Text size="sm" fw={600} style={{ flex: 1, fontSize: '16px', lineHeight: '18px' }}>
+        {t('bot_export_modal.display_widget_label')}
+      </Text>
+      <Select
+        data={options}
+        value={modalInfo.device}
+        onChange={value => setFormValues(value, 'device')}
+        size="sm"
+        styles={{
+          root: {
+            flex: 1,
+          },
+          input: {
+            height: 40,
+            fontSize: '16px',
+            paddingLeft: '16px',
+            paddingRight: '12px',
+          }
+        }}
+      />
+    </Group>
   )
 }
 

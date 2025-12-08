@@ -1,4 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
+import { Stack, Grid, Textarea, Button, Group, Text, Loader, Divider } from '@mantine/core'
+import { useClickOutside } from '@mantine/hooks'
+import { useTranslation } from 'react-i18next'
 
 import StyleIconWidget from './StyleIconWidget'
 import LocationWidget from './LocationWidget'
@@ -7,7 +10,6 @@ import ExpandingWidget from './ExpandingWidget'
 import MultiButton from './MultiButton'
 import DisplayWidget from './DisplayWidget'
 import { rgba2hex } from '../../utils'
-import ClickOutside from '../ClickOutside'
 import Icon from '@/components/icon'
 
 import { scrollToTop } from '../utils'
@@ -84,6 +86,33 @@ const Widget = ({
   })
 
   const multiButtonRef = useRef(null)
+  const widgetContainerRef = useRef(null)
+
+  useClickOutside({
+    ref: widgetContainerRef,
+    handler: () => {
+      const isError = validateMultiButton()
+      if (!isError) {
+        onSubmit({
+          position: widgetInfo.position,
+          side: Number(widgetInfo.sideIndent),
+          bottom: Number(widgetInfo.bottomIndent),
+          color: widgetInfo.colorIcon,
+          size: widgetInfo.sizeIcon.toLowerCase(),
+          icon: widgetInfo.typeIcon,
+          start: widgetInfo.widgetAutoOpening,
+          startOnMobile: widgetInfo.isAutoOpening,
+          mobileWindowHeight: widgetInfo.autoSizeMobile,
+          mobilePadding: widgetInfo.isIndentMobile,
+          pulsation: widgetInfo.isRipple,
+          animation: widgetInfo.animationType,
+          isIconAnimation: widgetInfo.isIconAnimation,
+          multiButtons: widgetInfo.multiButtons,
+          device: widgetInfo.device,
+        })
+      }
+    },
+  })
 
   const validateMultiButton = () => {
     let checkErrorsInForm = {}
@@ -144,7 +173,7 @@ const Widget = ({
   const setFormValues = (value, name) => {
     setIsNeedToSave(true)
 
-    setWidgetInfo({ ...widgetInfo, [name]: value })
+    setWidgetInfo(prev => ({ ...prev, [name]: value }))
   }
 
   const isStage = import.meta.env?.VITE_ENVIRONMENT === 'stage' || import.meta.env?.MODE === 'stage'
@@ -238,103 +267,79 @@ const Widget = ({
   return (
     <>
       {loadingConfigByVersion ? (
-        <div className="loading">Loading...</div>
+        <Stack align="center" justify="center" h={400}>
+          <Loader size="lg" />
+        </Stack>
       ) : (
-        <ClickOutside
-          onSubmit={onSubmit}
-          validate={validateMultiButton}
-          className=".widget-container-outside"
-          dispatch={dispatch}
-          translate={translate}
-          data={{
-            position: widgetInfo.position,
-            side: Number(widgetInfo.sideIndent),
-            bottom: Number(widgetInfo.bottomIndent),
-            color: widgetInfo.colorIcon,
-            size: widgetInfo.sizeIcon.toLowerCase(),
-            icon: widgetInfo.typeIcon,
-            start: widgetInfo.widgetAutoOpening,
-            startOnMobile: widgetInfo.isAutoOpening,
-            mobileWindowHeight: widgetInfo.autoSizeMobile,
-            mobilePadding: widgetInfo.isIndentMobile,
-            pulsation: widgetInfo.isRipple,
-            animation: widgetInfo.animationType,
-            isIconAnimation: widgetInfo.isIconAnimation,
-            multiButtons: widgetInfo.multiButtons,
-            device: widgetInfo.device,
-          }}
-        >
-          {/* <Prompt when={true} message={handleBlockedNavigation} /> */}
-          <div className="widget-container-outside">
-            <div className="row-widget">
-              <DisplayWidget
-                setFormValues={setFormValues}
-                modalInfo={widgetInfo}
-                translate={translate}
-              />
-            </div>
-            <div className="settings-widget">
-              <div className="row-widget">
+        <div ref={widgetContainerRef}>
+          <Stack gap={32}>
+            <DisplayWidget
+              setFormValues={setFormValues}
+              modalInfo={widgetInfo}
+            />
+
+            <Divider />
+
+            <Grid gutter={32}>
+              <Grid.Col span={{ base: 12, md: 6 }}>
                 <StyleIconWidget
                   theme={theme}
-                  translate={translate}
                   modalInfo={widgetInfo}
                   setFormValues={setFormValues}
                   label={translate('bot_export_modal.icon_style_caption')}
-                  key="StyleIconWidget"
                 />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, md: 6 }}>
                 <LocationWidget
-                  translate={translate}
                   setFormValues={setFormValues}
                   modalInfo={widgetInfo}
                   label={translate('bot_export_modal.location_caption')}
-                  key="LocationWidget"
                 />
-              </div>
+              </Grid.Col>
+            </Grid>
 
-              <MultiButton
-                translate={translate}
-                setErrorsForm={setErrorsForm}
-                errorsForm={errorsForm}
-                setFormValues={setFormValues}
-                modalInfo={widgetInfo}
-                buttonsData={buttonsData}
-                multiButtonRef={multiButtonRef}
-                key="MultiButton"
-              />
-              <div className="row-widget">
+            <MultiButton
+              setErrorsForm={setErrorsForm}
+              errorsForm={errorsForm}
+              setFormValues={setFormValues}
+              modalInfo={widgetInfo}
+              buttonsData={buttonsData}
+              multiButtonRef={multiButtonRef}
+            />
+
+            <Grid gutter={32}>
+              <Grid.Col span={{ base: 12, md: 6 }}>
                 <ExpandingWidget
-                  translate={translate}
                   setFormValues={setFormValues}
                   modalInfo={widgetInfo}
                   dispatch={dispatch}
                   label={translate('bot_export_modal.opening_widget_caption')}
-                  key="ExpandingWidget"
                 />
-
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, md: 6 }}>
                 <AnimationWidget
-                  translate={translate}
                   setFormValues={setFormValues}
                   modalInfo={widgetInfo}
                   avatar={config}
                   label={translate('bot_export_modal.opening_widget_animation')}
-                  key="AnimationWidget"
                 />
-              </div>
-            </div>
-            <div className="input-container">
-              <div className="embed-code-header">
-                <label htmlFor="">{translate('bot_export_modal.embed_code')}</label>
-                <div className="buttons-container">
-                  <button
-                    onMouseUp={e => {
-                      const isErrors = validateMultiButton()
+              </Grid.Col>
+            </Grid>
 
+            <Stack gap={16}>
+              <Group justify="space-between" align="center">
+                <Text fw={700} style={{ fontSize: '24px', lineHeight: '32px' }}>
+                  {translate('bot_export_modal.embed_code')}
+                </Text>
+                <Group gap={8}>
+                  <Button
+                    leftSection={<Icon vendor="twintwoo" name="icon-play" />}
+                    onClick={() => {
+                      const isErrors = validateMultiButton()
                       if (isErrors) {
                         scrollToTop(multiButtonRef.current)
                         return
                       }
-
                       window.open(
                         `https://twintwoo.ai/sandbox/${isStage ? 'stage' : ''}?${parseObjToUrl(
                           shortLink,
@@ -343,32 +348,68 @@ const Widget = ({
                         '_blank'
                       )
                     }}
+                    size="sm"
+                    color="dark"
+                    styles={{
+                      root: {
+                        backgroundColor: '#000000',
+                        height: '36px',
+                        fontSize: '14px',
+                        lineHeight: '16px',
+                        letterSpacing: '0.14px',
+                        borderRadius: '8px',
+                      }
+                    }}
                   >
-                    <Icon className="icon" vendor="twintwoo" name="icon-play" />
-                    <span>{translate('bot_export_modal.preview_button')}</span>
-                  </button>
-                  <button
-                    onMouseUp={e => {
-                      e.preventDefault()
+                    {translate('bot_export_modal.preview_button')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    leftSection={<Icon name="copy" />}
+                    onClick={() => {
                       const isErrors = validateMultiButton()
                       if (isErrors) {
                         scrollToTop(multiButtonRef.current)
-
                         return
                       }
-
                       copyCodeToClipboard(embedRefWidgetTab)
                     }}
+                    size="sm"
+                    styles={{
+                      root: {
+                        borderColor: '#000000',
+                        height: '36px',
+                        fontSize: '14px',
+                        lineHeight: '16px',
+                        letterSpacing: '0.14px',
+                        borderRadius: '8px',
+                      }
+                    }}
                   >
-                    <Icon className="icon" name="copy" />
-                    <span>{translate('bot_export_modal.copy_button')}</span>
-                  </button>
-                </div>
-              </div>
-              <textarea ref={embedRefWidgetTab} readOnly value={embedCode} rows={9} />
-            </div>
-          </div>
-        </ClickOutside>
+                    {translate('bot_export_modal.copy_button')}
+                  </Button>
+                </Group>
+              </Group>
+              <Textarea 
+                ref={embedRefWidgetTab} 
+                readOnly 
+                value={embedCode} 
+                rows={9}
+                styles={{
+                  input: {
+                    backgroundColor: '#e9ecef',
+                    fontFamily: "'Space Mono', monospace",
+                    fontSize: '12px',
+                    lineHeight: 'normal',
+                    letterSpacing: '-0.24px',
+                    padding: '12px',
+                    borderRadius: '4px',
+                  }
+                }}
+              />
+            </Stack>
+          </Stack>
+        </div>
       )}
     </>
   )
